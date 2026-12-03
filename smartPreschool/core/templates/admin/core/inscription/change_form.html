@@ -1,0 +1,14 @@
+{% extends "admin/change_form.html" %}
+{% load admin_urls %}
+
+{% block object-tools-items %}
+    {{ block.super }}
+    {% if original %}
+        <a href="{% url 'admin:core_inscription_attestation_pdf' original.pk %}"
+           target="_blank"
+           class="btn btn-primary w-100 mt-2">
+            <i class="fas fa-file-pdf me-1"></i>
+            Attestation d'inscription (PDF)
+        </a>
+    {% endif %}
+{% endblock %}

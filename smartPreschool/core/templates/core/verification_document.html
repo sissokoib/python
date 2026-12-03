@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vérification d'authenticité — {{ school.nom }}</title>
+    <style>
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: #eef2f7;
+            color: #1a202c;
+            margin: 0;
+            padding: 24px;
+        }
+        .container {
+            max-width: 740px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        .header {
+            background: #1b365d;
+            color: #ffffff;
+            padding: 20px 28px;
+            border-bottom: 4px solid #c59b27;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 1.35rem;
+        }
+        .header p {
+            margin: 4px 0 0;
+            color: #cbd5e0;
+            font-size: 0.9rem;
+        }
+        .body {
+            padding: 24px 28px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+        .badge-ok {
+            background: #def7ec;
+            color: #03543f;
+            border: 1px solid #84e1bc;
+        }
+        .badge-ko {
+            background: #fde8e8;
+            color: #9b1c1c;
+            border: 1px solid #f8b4b4;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 9px 12px;
+            text-align: left;
+        }
+        th {
+            background: #f4f7fb;
+            color: #1b365d;
+        }
+        .summary {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+            background: #f4f7fb;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e0;
+        }
+        .summary div {
+            flex: 1;
+            text-align: center;
+        }
+        .summary strong {
+            display: block;
+            font-size: 1.2rem;
+            color: #1b365d;
+        }
+        .footer {
+            padding: 14px 28px;
+            background: #f8fafc;
+            font-size: 0.85rem;
+            color: #4a5568;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ school.nom }}</h1>
+            <p>Portail officiel de vérification d'authenticité — {{ type_doc }}</p>
+        </div>
+        <div class="body">
+            {% if est_valide %}
+                <div class="badge badge-ok">
+                    ✓ DOCUMENT AUTHENTIQUE VÉRIFIÉ (Clé : {{ token }})
+                </div>
+
+                <h3>Informations certifiées</h3>
+                <table>
+                    <tr><th>Élève</th><td>{{ inscription.eleve.nom|upper }} {{ inscription.eleve.prenom }}</td></tr>
+                    <tr><th>Matricule</th><td>{{ inscription.eleve.matricule }}</td></tr>
+                    <tr><th>Date de naissance</th><td>{{ inscription.eleve.date_naissance|date:"d/m/Y" }}</td></tr>
+                    <tr><th>Classe</th><td>{{ inscription.classe.nom }} (Niveau {{ inscription.classe.niveau }})</td></tr>
+                    <tr><th>Année scolaire</th><td>{{ inscription.classe.annee_scolaire.libelle }}</td></tr>
+                    <tr><th>Statut d'inscription</th><td>{{ inscription.statut }}</td></tr>
+                    {% if est_releve %}
+                        <tr><th>Mois du relevé</th><td>{{ mois_libelle }}</td></tr>
+                    {% endif %}
+                </table>
+
+                {% if est_releve %}
+                    <h3 style="margin-top: 22px;">Détail des notes ({{ mois_libelle }})</h3>
+                    {% if notes %}
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Matière</th>
+                                    <th>Évaluation</th>
+                                    <th>Date</th>
+                                    <th>Note / 20</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for n in notes %}
+                                    <tr>
+                                        <td>{{ n.matiere.code }}</td>
+                                        <td>{{ n.matiere.libelle }}</td>
+                                        <td>{{ n.evaluation }}</td>
+                                        <td>{{ n.date_evaluation|date:"d/m/Y" }}</td>
+                                        <td><strong>{{ n.valeur }}</strong></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="summary">
+                            <div><span>Moyenne générale</span><strong>{{ moyenne }} / 20</strong></div>
+                            <div><span>Mention</span><strong>{{ mention }}</strong></div>
+                        </div>
+                    {% else %}
+                        <p>Aucune note enregistrée pour ce mois.</p>
+                    {% endif %}
+                {% endif %}
+            {% else %}
+                <div class="badge badge-ko">
+                    ✗ DOCUMENT NON VALIDE OU SIGNATURE ALTÉRÉE
+                </div>
+                <p>
+                    Le code de vérification fourni (<code>{{ token }}</code>) ne correspond pas aux registres
+                    officiels de l'établissement <strong>{{ school.nom }}</strong>.
+                </p>
+            {% endif %}
+        </div>
+        <div class="footer">
+            Signataire autorisé : {{ school.signataire_nom }} ({{ school.signataire_titre }}) • {{ school.telephone }}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{% extends "admin/base_site.html" %}
+
+{% block content_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="col-12 col-lg-8">
+    <div class="card card-primary card-outline">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-calendar-alt me-2"></i>
+                Sélection du mois pour la génération des relevés de notes (PDF)
+            </h3>
+        </div>
+        <div class="card-body">
+            <p class="mb-3">
+                <strong>Cible :</strong> {{ titre_cible }}<br>
+                <strong>Nombre d'élève(s) concerné(s) :</strong> {{ nb_eleves }}
+            </p>
+
+            {% if mois_options %}
+                <form method="post" target="_blank">
+                    {% csrf_token %}
+                    <div class="form-group mb-3">
+                        <label for="id_mois" class="form-label fw-bold">
+                            Choisissez le mois d'évaluation :
+                        </label>
+                        <select name="mois" id="id_mois" class="form-control" required>
+                            {% for valeur, libelle in mois_options %}
+                                <option value="{{ valeur }}">{{ libelle }} ({{ valeur }})</option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-text text-muted">
+                            Seuls les mois disposant de notes enregistrées sont proposés automatiquement.
+                        </small>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-file-pdf me-1"></i>
+                            Générer le(s) relevé(s) de notes (PDF)
+                        </button>
+                        <a href="{{ url_retour }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>
+                            Retour
+                        </a>
+                    </div>
+                </form>
+            {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-1"></i>
+                    Aucune note n'est encore enregistrée pour cette sélection. Vous pouvez tout de même choisir un mois manuellement :
+                </div>
+                <form method="post" target="_blank">
+                    {% csrf_token %}
+                    <div class="form-group mb-3">
+                        <label for="id_mois_libre" class="form-label fw-bold">Mois (AAAA-MM) :</label>
+                        <input type="month" id="id_mois_libre" name="mois" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-file-pdf me-1"></i>
+                        Générer le PDF
+                    </button>
+                    <a href="{{ url_retour }}" class="btn btn-secondary ms-2">Retour</a>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
